@@ -1,51 +1,39 @@
-// New accurate API used: https://www.londonprayertimes.com/api/ , No need to tune!
-
 async function fetchPrayerTimes() {
-  try {
-      const url = "https://salim-api-proxy.salimahmed02.workers.dev/prayer";
-      const response = await fetch(url);
+    try {
+        const response = await fetch(
+            "https://salim-api-proxy.salimahmed02.workers.dev/prayer"
+        );
 
-      if (!response.ok) {
-          throw new Error(`HTTP error! Status: ${response.status} - ${response.statusText}`);
-      }
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
 
-      const data = await response.json();
-      console.log('API Response:', data);
+        const data = await response.json();
 
-      const currentDate = new Date().toISOString().split('T')[0];
-      console.log('Current Date:', currentDate);
-      document.getElementById('Gregorian').textContent = (`Gregorian: ${currentDate}`);
+        document.getElementById("Gregorian").textContent =
+            `Gregorian: ${data.date}`;
 
-      if (data.date === currentDate) {
+        const prayers = {
+            Fajr: data.fajr,
+            Duhr: data.dhuhr,
+            Asr: data.asr,
+            Maghreb: data.magrib,
+            Isha: data.isha
+        };
 
-        //   document.getElementById('Hijri').textContent = (`Hijri: ${currentDate}`);
+        Object.entries(prayers).forEach(([id, time]) => {
+            const element = document.getElementById(id);
+            if (element) {
+                element.textContent = time;
+            }
+        });
 
-          document.getElementById('Fajr').textContent = data.fajr;
-          document.getElementById('Duhr').textContent = data.dhuhr;
-          
-          document.getElementById('Asr').textContent = PM(data.asr);
-          document.getElementById('Maghreb').textContent = PM(data.magrib);
-          document.getElementById('Isha').textContent = PM(data.isha);
-      } else {
-          console.error('Prayer times for today are not available.');
-      }
+    } catch (error) {
+        console.error("Error fetching prayer times:", error);
 
-  } catch (error) {
-      console.error('Error fetching prayer times:', error.message);
-      alert(`Error: ${error.message}`);
-  }
+        document.getElementById("Gregorian").textContent =
+            "Unable to load prayer times";
+    }
 }
 
-function PM(time) {
-  // console.log('Attempting to add 12 hours to time:', time);
-  let [hours, minutes] = time.split(':');
-  hours = parseInt(hours, 10);
-    
-  hours += 12;
-  
-  const formattedTime = `${hours < 10 ? '0' + hours : hours}:${minutes}`;
-  // console.log('Converted time with 12 hours added:', formattedTime);
-  return formattedTime;
-}
-
-window.onload = fetchPrayerTimes;
+window.addEventListener("DOMContentLoaded", fetchPrayerTimes);
